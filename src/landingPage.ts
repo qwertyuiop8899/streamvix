@@ -606,7 +606,7 @@ function landingTemplate(manifest: any) {
 					<p style="margin:0.5rem 0 0 0; font-size:0.7rem; color:#f59e0b; font-weight:500; text-align:center; line-height:1.4;">⚠️ NB. Utilizzare VLC come player esterno nel caso in cui i flussi MPD non fossero riproducibili con il player di Stremio</p>
 				</div>
 				${manifest.__resolvedAddonBase ? (() => {
-					const _raw = manifest.__resolvedAddonBase; const _host = _raw.replace(/^https?:\/\//, ''); const _isFallback = /streamvix\.hayd\.uk/.test(_raw); return `<div id="svxAddonBaseBadge" style="text-align:center; margin:-0.25rem 0 1.1rem 0;">
+					const _raw = manifest.__resolvedAddonBase; const _host = _raw.replace(/^https?:\/\//, ''); const _isFallback = /streamvix\.stremio-italia\.eu/.test(_raw); return `<div id="svxAddonBaseBadge" style="text-align:center; margin:-0.25rem 0 1.1rem 0;">
 					<span style=\"display:inline-block; padding:0.35rem 0.75rem; background:rgba(0,0,0,0.45); border:1px solid rgba(140,82,255,0.65); border-radius:14px; font-size:0.70rem; letter-spacing:0.05em; font-weight:600; color:#c9b3ff;\" title=\"Addon Base URL risolta all'avvio\">Addon Base URL per Vix FHD: <span style='color:#00c16e;'>${_host}</span><a href=\"https://github.com/qwertyuiop8899/StreamViX/blob/main/README.md\" target=\"_blank\" style=\"text-decoration:none; margin-left:6px; color:#8c52ff;\">📖 README</a></span>
 				</div>` })() : ''}
 				<div class="form-element" style="margin-top:0.5rem;">
@@ -1301,20 +1301,28 @@ function landingTemplate(manifest: any) {
 				return false;
 			};
 		}
-		// Toggle sezione ElfHosted
+		// Carica statistiche donazioni mensili (ToastFlix-style)
 		try {
-			var features = document.getElementById('privateInstanceFeatures');
-			var toggleBtn = document.getElementById('togglePrivateFeatures');
-			var icon = toggleBtn ? toggleBtn.querySelector('.toggle-icon') : null;
-			if (features && toggleBtn) {
-				features.style.display = 'none';
-				toggleBtn.addEventListener('click', function(e) {
-					if (e && typeof e.preventDefault === 'function') e.preventDefault();
-					var isHidden = features.style.display === 'none';
-					features.style.display = isHidden ? 'block' : 'none';
-					if (icon) { icon.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)'; }
-				});
-			}
+			fetch('/api/kofi-stats', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(data){
+				if(!data) return;
+				var current = Number(data.current !== undefined ? data.current : 0);
+				var goal = Number(data.goal || 23);
+				var pct = Number(data.percentage !== undefined ? data.percentage : Math.min(100, Math.round((current / Math.max(goal, 1)) * 100)));
+				var fmt = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' });
+				var amEl = document.getElementById('kofiAmounts');
+				var fillEl = document.getElementById('kofiProgressFill');
+				var barEl = document.getElementById('kofiProgress');
+				var btnEl = document.getElementById('kofiBtn');
+				if(amEl) amEl.textContent = fmt.format(current) + ' / ' + fmt.format(goal);
+				if(fillEl) fillEl.style.width = Math.max(0, Math.min(100, pct)) + '%';
+				if(barEl) barEl.setAttribute('aria-valuenow', String(Math.max(0, Math.min(100, pct))));
+				var targetUrl = data.donation_url || data.kofi_url;
+				if(targetUrl) {
+					window.__svxDonationUrl = targetUrl;
+					if(btnEl) btnEl.href = targetUrl;
+					document.querySelectorAll('.svx-donate-link').forEach(function(el){ el.href = targetUrl; });
+				}
+			}).catch(function(){});
 		} catch (e) { console.warn(e); }
 	`;
 
@@ -1390,60 +1398,23 @@ function landingTemplate(manifest: any) {
 			</script>
 			<h2 class="description">StreamViX addon con StreamingCommunity, Guardaserie, Altadefinizione, AnimeUnity, AnimeSaturn, AnimeWorld, TV ed Eventi Live</h2>
 
-			<!-- Sezione informativa ElfHosted (sotto la descrizione) -->
-			<div id="elfhostedInfoSection" class="full-width" style="background: linear-gradient(135deg, rgba(40, 20, 80, 0.95), rgba(10, 30, 60, 0.95)); border-radius: 0.6rem; padding: 1rem; margin: 1rem 0px; border: 1px solid rgba(140, 82, 255, 0.95); animation: 2s ease 0s infinite normal none running pulse; display: block;">
-				<p style="font-size: 1rem; text-align: center; margin-bottom: 0.5rem; color: #fff;">
-					<span style="font-weight: 600; color: #8c52ff;"> NUOVO PARTNER DI HOSTING </span>
-				</p>
-				<p style="text-align: center; margin-bottom: 0.75rem;">
-					Infrastruttura di hosting donata da <a href="https://elfhosted.com/" target="_blank" style="color: #00c16e; font-weight: 600; text-decoration: none;">ElfHosted</a> ❤️ e
-					mantenuta in modo indipendente da <a href="https://hayd.uk" target="_blank" style="color: #00a3ff; font-weight: 600; text-decoration: none;">Hayduk</a>. Consulta la <a href="https://stremio-addons-guide.elfhosted.com/" target="_blank" style="color: #00a3ff; font-weight: 600; text-decoration: none;">Guida agli addon Stremio di ElfHosted</a>
-					per altri addon, oppure ottieni <a href="https://store.elfhosted.com/product/streamvix/" target="_blank" style="color: #00c16e; font-weight: 600; text-decoration: none;">la tua istanza privata e isolata (con MediaflowProxy 4K)</a> (<i>sostieni direttamente il tuo sviluppatore!</i>)
-				</p>
-
-				<!-- Pulsante di toggle per le funzionalità dell'istanza privata -->
-				<div style="text-align: center; margin-bottom: 0.5rem;">
-					<button id="togglePrivateFeatures" type="button" class="toggle-btn" style="display: inline-flex; align-items: center; background-color: rgba(80, 40, 140, 0.95); border-radius: 0.4rem; padding: 0.4rem 0.8rem; border: 1px solid rgba(140, 82, 255, 0.95); cursor: pointer;">
-						<span class="toggle-icon" style="margin-right: 0.5rem; transition: transform 0.3s ease;">▼</span>
-						<span style="font-weight: 500; color: #8c52ff;">Mostra le funzionalità dell'istanza privata</span>
-					</button>
+			<!-- Sezione Donazioni (stile ToastFlix) -->
+			<aside id="kofiCard" class="full-width" aria-labelledby="kofiTitle" style="background: linear-gradient(155deg, rgba(30, 23, 49, 0.93), rgba(19, 15, 31, 0.88)); border-radius: 14px; padding: 1.15rem 1.35rem; margin: 1.1rem 0; border: 1px solid rgba(154, 112, 255, 0.45); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);">
+				<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+					<div id="kofiTitle" style="font-size: 0.95rem; font-weight: 700; color: #f8f6ff;">☕ Server del mese</div>
+					<div id="kofiAmounts" style="font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace; font-size: 0.85rem; font-weight: 800; color: #6ee7a0; white-space: nowrap;">0,00 € / 23,00 €</div>
 				</div>
-
-				<!-- Sezione a scomparsa con le funzionalità -->
-				<div id="privateInstanceFeatures" class="cookie-config collapsed" style="background: rgba(10, 10, 12, 0.96); margin-top: 0.5rem; display: none;">
-					<div style="padding: 0.75rem;">
-						<h3 style="font-size: 0.95rem; margin-bottom: 0.75rem; color: #fff; text-align: center;">Informazioni sull'istanza privata ElfHosted</h3>
-
-						<ul style="list-style-type: none; padding: 0; margin: 0;">
-							<li style="display: flex; align-items: flex-start; margin-bottom: 0.6rem;">
-								<span style="color: #00c16e; margin-right: 0.5rem;">•</span>
-								<span style="font-size: 0.85rem; color: #fff;">Istanze private con rate‑limit separati fino a 4K</span>
-							</li>
-							<li style="display: flex; align-items: flex-start; margin-bottom: 0.6rem;">
-								<span style="color: #00c16e; margin-right: 0.5rem;">•</span>
-								<span style="font-size: 0.85rem; color: #fff;">Recupero link più veloce</span>
-							</li>
-							<li style="display: flex; align-items: flex-start; margin-bottom: 0.6rem;">
-								<span style="color: #00c16e; margin-right: 0.5rem;">•</span>
-								<span style="font-size: 0.85rem; color: #fff;">Tutti i link sono raggiungibili a differenza di Render e Huggingface (Mediaflow)</span>
-							</li>
-							<li style="display: flex; align-items: flex-start; margin-bottom: 0;">
-								<span style="color: #00c16e; margin-right: 0.5rem;">•</span>
-								<span style="font-size: 0.85rem; color: #fff;">Il 33% dei costi di hosting va allo sviluppo dell'addon</span>
-							</li>
-						</ul>
-
-					<div style="margin-top: 1rem; background: rgba(5, 5, 8, 0.96); border-radius: 0.5rem; padding: 0.75rem; border: 1px dashed rgba(140, 82, 255, 0.85);">
-						<p style="font-size: 0.85rem; color: #fff; margin: 0; text-align: center;">
-							Ospitato da ElfHosted con prova gratuita disponibile
-						</p>
-					</div>
-
-					<div style="text-align: center; margin-top: 1rem;">
-						<a href="https://store.elfhosted.com/product/streamvix/" target="_blank" style="display: inline-block; padding: 0.5rem 1rem; background: rgba(140, 82, 255, 0.85); color: #fff; font-weight: 600; font-size: 0.9rem; border-radius: 0.5rem; text-decoration: none; border: 1px solid rgba(140, 82, 255, 0.9);">Vedi su ElfHosted</a>
+				<div id="kofiProgress" role="progressbar" aria-label="Progresso donazioni mensili" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="height: 8px; overflow: hidden; margin: 12px 0; border-radius: 999px; background: rgba(255, 255, 255, 0.08);">
+					<div id="kofiProgressFill" style="width: 0%; height: 100%; min-width: 4px; border-radius: inherit; background: linear-gradient(90deg, #9a70ff, #6ee7a0); box-shadow: 0 0 14px rgba(110, 231, 160, 0.35); transition: width 0.65s cubic-bezier(0.2, 0.8, 0.2, 1);"></div>
+				</div>
+				<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+					<span id="kofiSubtext" style="font-size: 0.8rem; color: #aaa4b8; line-height: 1.45; flex: 1; min-width: 220px;">Il server non vive d'aria. Un caffè su PayPal lo tiene acceso per tutta la community (raggiunta la quota il link in Stremio sparisce).</span>
+					<div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+						<a href="/donation.html" style="display: inline-flex; align-items: center; justify-content: center; padding: 8px 13px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.06); color: #ddd6fe; font-size: 0.8rem; font-weight: 700; text-decoration: none; white-space: nowrap;">QR &amp; Info</a>
+						<a id="kofiBtn" class="svx-donate-link" href="https://rb.gy/1ly9g3" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 14px; border-radius: 10px; border: 1px solid rgba(154, 112, 255, 0.45); background: rgba(154, 112, 255, 0.28); color: #f8f5ff; font-size: 0.8rem; font-weight: 700; text-decoration: none; white-space: nowrap;">💙 Offri un caffè ↗</a>
 					</div>
 				</div>
-			</div>
+			</aside>
 
 			<div class="separator"></div>
 
@@ -1502,19 +1473,14 @@ function landingTemplate(manifest: any) {
 
 				function buildKofiBtn(){
 					var a = document.createElement('a');
-					a.href = 'https://ko-fi.com/G2G41MG3ZN';
+					a.className = 'svx-donate-link';
+					a.href = window.__svxDonationUrl || 'https://rb.gy/1ly9g3';
 					a.target = '_blank';
-					a.rel = 'noopener';
-					a.style.cssText = 'display:inline-flex;align-items:center;gap:0.5rem;padding:0.55rem 1.4rem;background:#00b521;color:#fff;border-radius:8px;text-decoration:none;font-weight:700;font-size:0.95rem;box-shadow:0 2px 12px rgba(0,181,33,0.45);transition:opacity 0.2s,box-shadow 0.2s;';
-					a.addEventListener('mouseover', function(){ a.style.boxShadow='0 2px 20px rgba(0,181,33,0.8)'; a.style.opacity='0.9'; });
-					a.addEventListener('mouseout',  function(){ a.style.boxShadow='0 2px 12px rgba(0,181,33,0.45)'; a.style.opacity='1'; });
-					var img = document.createElement('img');
-					img.src = 'https://storage.ko-fi.com/cdn/cup-border.png';
-					img.alt = '';
-					img.style.cssText = 'height:22px;border:0;';
-					var txt = document.createTextNode('Un Grog per noi \uD83C\uDF7B');
-					a.appendChild(img);
-					a.appendChild(txt);
+					a.rel = 'noopener noreferrer';
+					a.style.cssText = 'display:inline-flex;align-items:center;gap:0.5rem;padding:0.55rem 1.4rem;background:rgba(154,112,255,0.28);border:1px solid rgba(154,112,255,0.55);color:#fff;border-radius:10px;text-decoration:none;font-weight:700;font-size:0.95rem;box-shadow:0 2px 12px rgba(154,112,255,0.3);transition:opacity 0.2s,box-shadow 0.2s;';
+					a.addEventListener('mouseover', function(){ a.style.boxShadow='0 2px 20px rgba(154,112,255,0.6)'; a.style.opacity='0.92'; });
+					a.addEventListener('mouseout',  function(){ a.style.boxShadow='0 2px 12px rgba(154,112,255,0.3)'; a.style.opacity='1'; });
+					a.textContent = '💙 Sostieni i server (PayPal) ↗';
 					return a;
 				}
 

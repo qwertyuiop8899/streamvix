@@ -3,6 +3,8 @@ import { getStreamContent, VixCloudStreamInfo, ExtractorConfig } from "./extract
 import { mapLegacyProviderName, buildUnifiedStreamName, providerLabel } from './utils/unifiedNames';
 import * as fs from 'fs';
 import { landingTemplate } from './landingPage';
+import { AsyncLocalStorage } from 'async_hooks';
+import { registerDonationRoutes, getDonationStream } from './utils/donation';
 import * as path from 'path';
 import express, { Request, Response, NextFunction } from 'express';
 import fetch from 'node-fetch';
@@ -760,7 +762,7 @@ function isCfDlhdProxy(u: string): boolean { return extractDlhdIdFromCf(u) !== n
 const baseManifest: Manifest = {
     id: "org.stremio.vixcloud",
     version: "12.4.23",
-    name: "StreamViX | Elfhosted",
+    name: "StreamViX",
     description: "StreamViX addon con StreamingCommunity, Guardaserie, Altadefinizione, AnimeUnity, AnimeSaturn, AnimeWorld, Eurostreaming, TV ed Eventi Live",
     background: "https://raw.githubusercontent.com/qwertyuiop8899/StreamViX/refs/heads/main/public/backround.png",
     types: ["movie", "series", "tv", "anime"],
@@ -1884,6 +1886,9 @@ const _addonStats: AddonStats = {
     epgFindMisses: 0,
     epgFindTotalNs: 0n,
 };
+
+const svxRequestContext = new AsyncLocalStorage<{ hostUrl: string; isFreeMode: boolean }>();
+let svxLastRequestHost = '';
 
 // Funzione per creare il builder con configurazione dinamica
 function createBuilder(initialConfig: AddonConfig = {}) {
@@ -3017,7 +3022,36 @@ function createBuilder(initialConfig: AddonConfig = {}) {
         return { meta: null };
     });
 
-    // === HANDLER STREAM ===
+    // === HANDLER STREAM (con wrapper centralizzato per link donazione) ===
+    const _origDefineStreamHandler = builder.defineStreamHandler.bind(builder);
+    (builder as any).defineStreamHandler = (handler: any) => {
+        return _origDefineStreamHandler(async (args: any) => {
+            const result = await handler(args);
+            try {
+                if (result && Array.isArray(result.streams) && result.streams.length > 0) {
+                    const ctx = svxRequestContext.getStore();
+                    const cfgObj = args?.config || {};
+                    const isFreeMode = !!(ctx?.isFreeMode || cfgObj.freeMode || cfgObj.free_mode);
+                    if (!isFreeMode) {
+                        const fallbackBase = (process.env.ADDON_BASE_URL || process.env.STREAMVIX_ADDON_BASE || 'https://streamvix.stremio-italia.eu').replace(/\/+$/, '');
+                        const hostUrl = ctx?.hostUrl || svxLastRequestHost || fallbackBase;
+                        const isForeignTv = (args?.type === 'tv' && typeof args?.id === 'string' && /\|group:(?!it\b)/i.test(args.id));
+                        const donStream = await getDonationStream(hostUrl, {
+                            isFreeMode,
+                            lang: isForeignTv ? 'en' : 'it',
+                        });
+                        if (donStream) {
+                            result.streams.unshift(donStream);
+                        }
+                    }
+                }
+            } catch (donErr) {
+                console.warn('[Donation] Stream injection error:', donErr);
+            }
+            return result;
+        });
+    };
+
     builder.defineStreamHandler(
         async ({
             id,
@@ -5193,7 +5227,7 @@ function createBuilder(initialConfig: AddonConfig = {}) {
 
                                 // Fallback 4: Dominio pubblico default (come VixSrc)
                                 if (!addonBaseUrl) {
-                                    addonBaseUrl = 'https://streamvix.hayd.uk';
+                                    addonBaseUrl = 'https://streamvix.stremio-italia.eu';
                                     console.log(`[DLHD] Fallback a dominio pubblico default: ${addonBaseUrl}`);
                                 }
 
@@ -5318,7 +5352,7 @@ function createBuilder(initialConfig: AddonConfig = {}) {
                                                     addonBaseUrl = (process && process.env && process.env.ADDON_BASE_URL) ? String(process.env.ADDON_BASE_URL).trim() : '';
                                                 }
                                                 if (!addonBaseUrl) {
-                                                    addonBaseUrl = (config as any).addonBase || 'https://streamvix.hayd.uk';
+                                                    addonBaseUrl = (config as any).addonBase || 'https://streamvix.stremio-italia.eu';
                                                 }
                                                 processedUrl = processedUrl.replace('{usableAddonBase}', addonBaseUrl.replace(/\/$/, ''));
                                             }
@@ -7316,6 +7350,26 @@ const app = express();
 // Trust proxy chain so req.ip / req.ips use X-Forwarded-For correctly when behind a proxy/CDN
 try { (app as any).set('trust proxy', true); } catch { }
 
+app.use((req: Request, _res: Response, next: NextFunction) => {
+    const proto = (req.headers['x-forwarded-proto'] as string) || req.protocol || 'https';
+    const hostStr = (req.headers['x-forwarded-host'] as string) || req.headers.host || '';
+    const hostUrl = hostStr ? `${proto}://${hostStr}` : '';
+    if (hostUrl) svxLastRequestHost = hostUrl;
+
+    const cleanPath = (req.url || '').split('?')[0];
+    const isFreeMode = /(?:^|\/)free(?:\/|$)/i.test(cleanPath);
+    if (isFreeMode) {
+        req.url = req.url.replace(/\/free(?=\/|$)/i, '') || '/';
+        (req as any)._parsedUrl = undefined;
+    }
+
+    svxRequestContext.run({ hostUrl, isFreeMode }, () => {
+        next();
+    });
+});
+
+registerDonationRoutes(app);
+
 // IP caching by stream ID - same approach as tvvoo to ensure IP is captured early
 const lastIpByStreamId = new Map<string, { ip: string; ts: number }>();
 
@@ -8166,7 +8220,7 @@ app.get('/', (_: Request, res: Response) => {
     try {
         // Resolve addon base exactly like extractor fallback chain
         const envBase = process.env.ADDON_BASE_URL || process.env.STREAMVIX_ADDON_BASE || '';
-        const DEFAULT_ADDON_BASE = 'https://streamvix.hayd.uk';
+        const DEFAULT_ADDON_BASE = 'https://streamvix.stremio-italia.eu';
         let resolved = '';
         if (manifest && typeof manifest === 'object' && manifest.addonBase) {
             resolved = String(manifest.addonBase);

@@ -899,7 +899,7 @@ export async function getStreamContent(id: string, type: ContentType, config: Ex
     console.log('[VixSrc][Debug] addonBase ancora assente dopo fallback ENV');
     // Ultimo fallback: applica default hard-coded richiesto dall'utente
     // Solo se ancora assente e per evitare derivazioni errate dal dominio sorgente.
-    const DEFAULT_ADDON_BASE = 'https://streamvix.hayd.uk';
+    const DEFAULT_ADDON_BASE = 'https://streamvix.stremio-italia.eu';
     try {
       if (!config.addonBase) {
         config.addonBase = DEFAULT_ADDON_BASE;

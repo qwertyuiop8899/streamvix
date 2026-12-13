@@ -1,4 +1,4 @@
-# 🎬 StreamViX | ElfHosted 
+# 🎬 StreamViX
 
 An addon for Stremio that scrapes streaming sources from the sites vixsrc and animeunity animesaturn daddy and vavoo to let you watch movies, TV series, anime and live TV with maximum simplicity.
 
@@ -16,11 +16,9 @@ An addon for Stremio that scrapes streaming sources from the sites vixsrc and an
 | `RBTV_DISCOVERY_BEFORE_MIN` | 15 | Minutes before start for RB77 discovery |
 | `RBTV_DISCOVERY_AFTER_MIN` | 10 | Minutes after start for RB77 discovery |
 | `STREAMED_ENABLE` | 0 | 1 = enable Streamed integration |
-| `SPSO_PLAYLIST_URL` | auto | Custom SPSO playlist URL |tion Link](https://streamvix.hayd.uk/)
+| `SPSO_PLAYLIST_URL` | auto | Custom SPSO playlist URL |tion Link](https://streamvix.stremio-italia.eu/)
 
-Paid ElfHosted instance WITH MEDIAFLOWProxy included (For Sports Events)
 
-[ElfHosted instance with Mediaflow](https://store.elfhosted.com/product/streamvix/)
 
 
 <img width="230" height="293" alt="icon" src="https://github.com/user-attachments/assets/11ef8b0e-6d55-44a4-9ccc-ae7031e99f34" />
@@ -126,8 +124,8 @@ ADDON_BASE_URL=https://your-domain-or-ip
 
 Important notes:
 * No trailing slash (✅ `https://myaddon.example` ❌ `https://myaddon.example/`).
-* Only needed for local / VPS / Docker self‑host: public hosted instance (default `https://streamvix.hayd.uk`) already works without manual config.
-* If you don’t set it the addon falls back to `https://streamvix.hayd.uk`; streams will still work, but synthetic FHD building may not trigger correctly when accessed via a private/local hostname.
+* Only needed for local / VPS / Docker self‑host: public hosted instance (default `https://streamvix.stremio-italia.eu`) already works without manual config.
+* If you don’t set it the addon falls back to `https://streamvix.stremio-italia.eu`; streams will still work, but synthetic FHD building may not trigger correctly when accessed via a private/local hostname.
 * The variable is used to construct the internal `/vixsynthetic` endpoint (multi‑audio + best video) — without a correct base it cannot generate that URL.
 * Do NOT put the VixSrc domain itself (it will be ignored).
 
@@ -160,7 +158,7 @@ This is the value the addon actually resolved at startup. Use it to confirm your
 | Badge shows | Meaning | Action |
 |-------------|---------|--------|
 | Your domain/IP | OK configuration | None |
-| `streamvix.hayd.uk` but you expect yours | Fallback in use: env not read | Check env + restart |
+| `streamvix.stremio-italia.eu` but you expect yours | Fallback in use: env not read | Check env + restart |
 
 Fallback checklist:
 1. Variable spelled exactly `ADDON_BASE_URL` (uppercase) and NO trailing slash.  

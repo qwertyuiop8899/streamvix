@@ -1,13 +1,12 @@
 
 <img width="230" height="293" alt="icon" src="https://github.com/user-attachments/assets/11ef8b0e-6d55-44a4-9ccc-ae7031e99f34" />
 
-# 🎬 StreamViX | ElfHosted 
+# 🎬 StreamViX
 
 Un addon per Stremio che estrae sorgenti streaming dai siti vixsrc e animeunity animesaturn daddy e vavoo per permetterti di guardare film, serie TV, anime e tv con la massima semplicità.
 
-[Link di Installazione](https://streamvix.hayd.uk/)
+[Link di Installazione](https://streamvix.stremio-italia.eu/)
 
-Oppure, ottieni un'[istanza StreamViX gestita via ElfHosted](https://store.elfhosted.com/product/streamvix/?utm_source=github&utm_medium=readme&utm_campaign=streamvix-readme), con MediaFlow Proxy incluso (per eventi sportivi).
 
 
 ---
