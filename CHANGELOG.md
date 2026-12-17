@@ -1,5 +1,47 @@
 # Changelog
 
+## [1.19.0](https://github.com/qwertyuiop8899/streamvix/compare/v1.18.37...v1.19.0) (2026-12-13)
+
+
+### Features
+
+* **donations:** add ToastFlix-style PayPal donation banner, page & stream link; remove ElfHosted ([b4e5f72](https://github.com/qwertyuiop8899/streamvix/commit/b4e5f72fd2028eb8f8fe3405d23b04a80fad51ed))
+
+
+### Bug Fixes
+
+* domains update ([f28f6ab](https://github.com/qwertyuiop8899/streamvix/commit/f28f6abaa987ea9a72ba35bbc7c1455cc72442fe))
+* domains update ([a235f04](https://github.com/qwertyuiop8899/streamvix/commit/a235f042d56281e449946a35618619d043733de7))
+* domains update ([3129cd2](https://github.com/qwertyuiop8899/streamvix/commit/3129cd2c94a14bac262ff8071e89509ad04e92c6))
+* domains update ([d28c2f8](https://github.com/qwertyuiop8899/streamvix/commit/d28c2f8ef4d4ce721844d59eb8d16776586c5a66))
+* domains update ([e944d2f](https://github.com/qwertyuiop8899/streamvix/commit/e944d2f36e9e4f9a0be4ab4e6a98fbe7e28fe86a))
+* domains update ([696249a](https://github.com/qwertyuiop8899/streamvix/commit/696249ad94f442b31cf090922164b2eff21168c3))
+* domains update ([b55859c](https://github.com/qwertyuiop8899/streamvix/commit/b55859c3b4520896a2adeefd488f304b7497bbcf))
+* domains update ([84ea299](https://github.com/qwertyuiop8899/streamvix/commit/84ea299868508021ea68baa11123f971b630789d))
+* domains update ([a2d3e3a](https://github.com/qwertyuiop8899/streamvix/commit/a2d3e3a3bf71dcf2a9e6245d88325f142de1ec80))
+* domains update ([3a7ab02](https://github.com/qwertyuiop8899/streamvix/commit/3a7ab02604c81be4243408fe3b6a19b6df06bfc5))
+* domains update ([1eeb1fc](https://github.com/qwertyuiop8899/streamvix/commit/1eeb1fc81f3628858300fc26a8c92fa0bc7d9a73))
+* domains update ([3395fa1](https://github.com/qwertyuiop8899/streamvix/commit/3395fa126425651032fc0150a7487545983fbe00))
+* domains update ([3428907](https://github.com/qwertyuiop8899/streamvix/commit/34289070f2713567b94146edbcc959db52d916e9))
+* domains update ([e5fa2f5](https://github.com/qwertyuiop8899/streamvix/commit/e5fa2f5b928ea4f043eaa994d29f355a1113f0a3))
+* domains update ([474fe03](https://github.com/qwertyuiop8899/streamvix/commit/474fe037789d0a5120c27c001be6cd0eb8bd4e2b))
+* domains update ([3595c37](https://github.com/qwertyuiop8899/streamvix/commit/3595c37f4256d52a1e58e28cc9a482c40bc08c4f))
+* domains update ([512e044](https://github.com/qwertyuiop8899/streamvix/commit/512e0444718b8324da94ae886145dbf09b745195))
+* domains update ([9c5d7a7](https://github.com/qwertyuiop8899/streamvix/commit/9c5d7a7efcbd7dfca23acdd3f5af3d3295bb5903))
+* domains update ([d7583f5](https://github.com/qwertyuiop8899/streamvix/commit/d7583f5ddea043230fede47eba6e14aa69f3915a))
+* domains update ([64f2ecf](https://github.com/qwertyuiop8899/streamvix/commit/64f2ecfda877e9189b3c94834434eca5d0619170))
+* domains update ([875fcac](https://github.com/qwertyuiop8899/streamvix/commit/875fcaca7ff728418c4ffacf33e921827f3a0333))
+* domains update ([162997a](https://github.com/qwertyuiop8899/streamvix/commit/162997ab76473d5008adf371dd3632810ab0f04d))
+* domains update ([9873950](https://github.com/qwertyuiop8899/streamvix/commit/987395049376383b5b02abe4ace34033551b7f42))
+* domains update ([02705f0](https://github.com/qwertyuiop8899/streamvix/commit/02705f07c3a209c44393fbecf8fc969b584944bd))
+* domains update ([239efd6](https://github.com/qwertyuiop8899/streamvix/commit/239efd6ad8768794b7a2b53fbae64fd68c0f332a))
+* domains update ([464fb1a](https://github.com/qwertyuiop8899/streamvix/commit/464fb1ad23857f7bdcb077d20d2809fb6d207cd6))
+* domains update ([4e8d7d9](https://github.com/qwertyuiop8899/streamvix/commit/4e8d7d9300e4b88b45d7f023ea6a99ee48c80e3f))
+* domains update ([d95e7d0](https://github.com/qwertyuiop8899/streamvix/commit/d95e7d0424a6476af71e275e4c2de1440df079e0))
+* domains update ([f51c596](https://github.com/qwertyuiop8899/streamvix/commit/f51c596f18a0b6a5a803367e934fadf4ddee91a3))
+* domains update ([697bfe6](https://github.com/qwertyuiop8899/streamvix/commit/697bfe6a9fae333a1fe0918f1e45a6c902529e67))
+* domains update ([e75e64e](https://github.com/qwertyuiop8899/streamvix/commit/e75e64e29d338fd61a6bfce40dc9b79dfd88dece))
+
 ## [1.18.37](https://github.com/qwertyuiop8899/streamvix/compare/v1.18.36...v1.18.37) (2026-10-20)
 
 
