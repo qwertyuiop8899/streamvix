@@ -7,6 +7,7 @@ import { AsyncLocalStorage } from 'async_hooks';
 import { registerDonationRoutes, getDonationStream } from './utils/donation';
 import * as path from 'path';
 import express, { Request, Response, NextFunction } from 'express';
+import { verifyParts } from './utils/urlSigning';
 import fetch from 'node-fetch';
 import { AnimeUnityProvider } from './providers/animeunity-provider';
 import { AnimeWorldProvider } from './providers/animeworld-provider';
@@ -7926,6 +7927,9 @@ app.get(['/vixsynthetic', '/vixsynthetic.m3u8'], async (req: Request, res: Respo
     try {
         const src = typeof req.query.src === 'string' ? req.query.src : '';
         if (!src) return res.status(400).send('#EXTM3U\n# Missing src');
+        // Solo URL generati e firmati dall'addon: altrimenti l'endpoint scaricherebbe qualsiasi indirizzo
+        const sig = typeof req.query.sig === 'string' ? req.query.sig : '';
+        if (!verifyParts(sig, 'vixsynthetic', src)) return res.status(403).send('#EXTM3U\n# Invalid signature');
         const langPref = ((req.query.lang as string) || 'it').toLowerCase();
         const multiFlag = (() => {
             const m = String(req.query.multi || '').toLowerCase();
@@ -7943,6 +7947,8 @@ app.get(['/vixsynthetic', '/vixsynthetic.m3u8'], async (req: Request, res: Respo
         const r = await fetch(src, { headers: fetchHeaders as any });
         if (!r.ok) return res.status(502).send('#EXTM3U\n# Upstream error');
         const text = await r.text();
+        // Mai restituire contenuti che non siano playlist HLS
+        if (!/^\uFEFF?\s*#EXTM3U/.test(text)) return res.status(502).send('#EXTM3U\n# Not a playlist');
         // Se non è master, restituisci com'è
         if (!/#EXT-X-STREAM-INF:/i.test(text)) {
             res.setHeader('Content-Type', 'application/vnd.apple.mpegurl');

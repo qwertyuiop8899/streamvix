@@ -1,3 +1,4 @@
+import { signParts } from './utils/urlSigning';
 import { ContentType } from "stremio-addon-sdk";
 import { buildUnifiedStreamName, providerLabel, langToFlag } from './utils/unifiedNames';
 import * as cheerio from "cheerio";
@@ -1473,7 +1474,7 @@ export async function getStreamContent(id: string, type: ContentType, config: Ex
       masterUrl = mu.toString();
     } catch {/* ignore */ }
     // Aggiunto suffisso .m3u8 per compatibilità con player HLS che richiedono estensione
-    const syntheticUrl = `${usableAddonBase.replace(/\/$/, '')}/vixsynthetic.m3u8?src=${encodeURIComponent(masterUrl)}&lang=it&max=1&multi=1`;
+    const syntheticUrl = `${usableAddonBase.replace(/\/$/, '')}/vixsynthetic.m3u8?src=${encodeURIComponent(masterUrl)}&lang=it&max=1&multi=1&sig=${signParts('vixsynthetic', masterUrl)}`;
     const directRef = streams.find(s => s.source === 'direct');
     const inheritedLang = directRef?.detectedLang || streams.find(s => s.source === 'proxy')?.detectedLang;
     if (haveDirect && directRef && masterUrl === directRef.streamUrl) {
@@ -1533,7 +1534,7 @@ export async function getStreamContent(id: string, type: ContentType, config: Ex
       }
       // Proxy Synthetic FHD: usa URL proxato completo come src per vixsynthetic (token di EasyProxy, non del server)
       if (proxyStream && usableAddonBase) {
-        const proxiedSyntheticUrl = `${usableAddonBase.replace(/\/$/, '')}/vixsynthetic.m3u8?src=${encodeURIComponent(proxyStream.streamUrl)}&lang=it&max=1&multi=1`;
+        const proxiedSyntheticUrl = `${usableAddonBase.replace(/\/$/, '')}/vixsynthetic.m3u8?src=${encodeURIComponent(proxyStream.streamUrl)}&lang=it&max=1&multi=1&sig=${signParts('vixsynthetic', proxyStream.streamUrl)}`;
         const inheritedLangP = streams.find(s => s.detectedLang)?.detectedLang;
         const proxyBaseName = proxyStream.name.replace(/\s*🔒FHD$/, '').replace(/\s*🔒$/, '').replace(/\s*🔓FHD?$/, '').replace(/\s*🔓$/, '').trim();
         result.push({ name: proxyBaseName + ' 🔒 FHD', streamUrl: proxiedSyntheticUrl, referer: proxyStream.referer, source: 'proxy', isSyntheticFhd: true, originalName: proxyBaseName, detectedLang: inheritedLangP });
@@ -1553,7 +1554,7 @@ export async function getStreamContent(id: string, type: ContentType, config: Ex
       }
       // Proxy Synthetic FHD: usa URL proxato completo come src per vixsynthetic
       if (proxyStream && usableAddonBase) {
-        const proxiedSyntheticUrl = `${usableAddonBase.replace(/\/$/, '')}/vixsynthetic.m3u8?src=${encodeURIComponent(proxyStream.streamUrl)}&lang=it&max=1&multi=1`;
+        const proxiedSyntheticUrl = `${usableAddonBase.replace(/\/$/, '')}/vixsynthetic.m3u8?src=${encodeURIComponent(proxyStream.streamUrl)}&lang=it&max=1&multi=1&sig=${signParts('vixsynthetic', proxyStream.streamUrl)}`;
         const inheritedLangP = streams.find(s => s.detectedLang)?.detectedLang;
         const proxyBaseName = proxyStream.name.replace(/\s*🔒FHD$/, '').replace(/\s*🔒$/, '').replace(/\s*🔓FHD?$/, '').replace(/\s*🔓$/, '').trim();
         result.push({ name: proxyBaseName + ' 🔒 FHD', streamUrl: proxiedSyntheticUrl, referer: proxyStream.referer, source: 'proxy', isSyntheticFhd: true, originalName: proxyBaseName, detectedLang: inheritedLangP });
