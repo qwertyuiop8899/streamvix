@@ -47,7 +47,7 @@ An addon for Stremio that scrapes streaming sources from the sites vixsrc and an
 
 
 ---
-Commands for Live TV from browser
+Commands for Live TV from browser (update and purge require `ADMIN_TOKEN`: append `?token=...`)
 
 http://urladdon/live/update   update live events list (includes SPON processing)
 
