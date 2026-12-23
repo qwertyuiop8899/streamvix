@@ -56,6 +56,7 @@ import { getGuardaflixStreams } from './providers/guardaflix';
 import { getTrailerStreams, isTrailerProviderAvailable } from './providers/trailerProvider';
 // EasyProxy DVR integration
 import { getDvrStreamsForChannel, getDvrConfig, buildDvrRecordEntry } from './utils/easyproxyDvr';
+import { adminGuard } from './utils/adminGuard';
 
 // ================= TYPES & INTERFACES =================
 // Legacy Kubernetes flag intentionally ignored: Live/Eventi are always enabled.
@@ -6963,6 +6964,10 @@ app.use((req: Request, _res: Response, next: NextFunction) => {
         next();
     });
 });
+
+// Endpoint di manutenzione solo con token. Va dopo il middleware qui sopra, che riscrive
+// req.url togliendo /free: prima, /free/live/update passerebbe senza controllo.
+app.use(adminGuard);
 
 registerDonationRoutes(app);
 

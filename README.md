@@ -22,7 +22,7 @@ Un addon per Stremio che estrae sorgenti streaming dai siti vixsrc e animeunity 
 
 
 ---
-Comandi per Live TV da browser
+Comandi per Live TV da browser (aggiornamento e purge richiedono `ADMIN_TOKEN`: aggiungere `?token=...`)
 
 http://urladdon/live/update   aggiorna lista live events (include processing SPON)
 

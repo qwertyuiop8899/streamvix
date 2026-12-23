@@ -14,7 +14,7 @@ senza riavviare il container.
 
 | Env | Obbligatoria? | Effetto |
 |---|---|---|
-| `ADMIN_TOKEN` | Opzionale per `/admin/cpu-stats` (GET) — **obbligatoria** per tutto il resto | Token segreto richiesto per autenticare le chiamate |
+| `ADMIN_TOKEN` | **Obbligatoria** per tutta l'area `/admin/` e per gli endpoint di aggiornamento | Token segreto richiesto per autenticare le chiamate |
 
 Esempio (docker-compose):
 
@@ -25,11 +25,15 @@ services:
       - ADMIN_TOKEN=cambia-questo-con-una-stringa-random-lunga
 ```
 
-> ⚠️ Se non setti `ADMIN_TOKEN`:
-> - `/admin/cpu-stats` (lettura) resta accessibile a chiunque raggiunga il
->   container.
-> - `/admin/cpu-stats/reset`, `/admin/cpu-profile/*` e `/admin/heap-snapshot`
->   rispondono **403** (`ADMIN_TOKEN not configured on this pod`).
+> ⚠️ Se non setti `ADMIN_TOKEN`, tutti gli endpoint `/admin/` e quelli di
+> aggiornamento (`/live/update`, `/live/purge`, `/tv/update`,
+> `/static/fupdate`, `/tn/reload`, `/ppv/reload`, `/rm/update`,
+> `/mpdz/update`, `/mpdp/update`, `/zeventi/update`, `/akeventi/update`,
+> `/xeventi/update`) rispondono **403**.
+>
+> Se `LIVE_UPDATE_TOKEN`, `PPV_RELOAD_TOKEN` o `STATIC_RELOAD_TOKEN` sono
+> impostate, `/live/update`, `/ppv/reload` e `/rm/update` continuano a usare
+> quel token. `/live/reload` e `/static/reload` restano come prima.
 
 ### Autenticazione
 
@@ -48,13 +52,9 @@ Contatori in-process leggeri. Lettura veloce, **non** impatta il server.
 
 ### `GET /admin/cpu-stats`
 
-Ritorna JSON con metriche correnti. Auth opzionale (vedi sopra).
+Ritorna JSON con metriche correnti.
 
 ```bash
-# Senza ADMIN_TOKEN
-curl http://localhost:7860/admin/cpu-stats
-
-# Con ADMIN_TOKEN
 curl "http://localhost:7860/admin/cpu-stats?token=$ADMIN_TOKEN"
 # oppure
 curl -H "X-Admin-Token: $ADMIN_TOKEN" http://localhost:7860/admin/cpu-stats
