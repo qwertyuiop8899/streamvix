@@ -107,36 +107,7 @@ export class DroploadExtractor implements HostExtractor {
           } catch(err){ console.log('[DroploadExtractor] manual dict decode fail'); }
         }
 
-        // 2b. sandbox eval interception (capture final JS before execution)
-        if (!m3u8) {
-          try {
-            // Some variants rely on eval executing and building a jwplayer setup with sources array.
-            // We emulate environment & intercept eval argument.
-            const vmLikeEval = (code: string) => {
-              // Capture code for pattern search
-              if (!m3u8) {
-                try { m3u8 = extractUrlFromPackedWs(code, [/sources:\[{file:"(.*?)"/]); } catch {}
-              }
-              if (!m3u8) {
-                const nested = code.match(/eval\((function\(p,a,c,k,e,d\).*?)\)/);
-                if (nested) {
-                  try {
-                    const nestedUnpacked = unpack('eval(' + nested[1] + ')');
-                    if (!m3u8) { try { m3u8 = extractUrlFromPackedWs(nestedUnpacked, [/sources:\[{file:"(.*?)"/]); } catch {} }
-                  } catch {}
-                }
-              }
-              return undefined; // prevent execution side-effects
-            };
-            // Replace leading 'eval(' with our interceptor call synthetically.
-            // Instead of a full VM, do lightweight string surgery & Function constructor isolation.
-            const intercepted = 'var window={};var document={};var navigator={};var jwplayer=function(){return {setup:function(c){if(!m3u8&&c&&c.sources){for(const s of c.sources){if(/m3u8/.test(s.file)){m3u8=s.file;}}}}}};\n' +
-              packed.replace(/eval\(/g, 'vmLikeEval(');
-            const fn = new Function('unpack','vmLikeEval','m3u8','extractUrlFromPackedWs', intercepted + ';return m3u8;');
-            const maybe = fn(unpack, vmLikeEval, m3u8, extractUrlFromPackedWs);
-            if (!m3u8 && maybe) m3u8 = maybe;
-          } catch(err){ console.log('[DroploadExtractor] sandbox eval interception failed'); }
-        }
+        // Nessuna esecuzione del codice scaricato: solo decodifica statica (unpack e dizionario).
 
   if (!m3u8) { try { m3u8 = extractUrlFromPackedWs(packed, [/sources:\[{file:"(.*?)"/]); } catch {} }
       }
