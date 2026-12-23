@@ -1,3 +1,4 @@
+import { getDateTimeFormat } from './dateFormat';
 // Dynamic channels utility (Node.js CommonJS style to avoid missing type declarations) 
 // If using TypeScript with proper @types/node, you can switch to import syntax.
 // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -377,7 +378,7 @@ export function loadDynamicChannels(force = false): DynamicChannel[] {
         try {
           const d = new Date(iso);
           if (isNaN(d.getTime())) return null;
-          const fmt = new Intl.DateTimeFormat('en-CA', {
+          const fmt = getDateTimeFormat('en-CA', {
             timeZone: 'Europe/Rome',
             year: 'numeric', month: '2-digit', day: '2-digit'
           } as any);
@@ -386,7 +387,7 @@ export function loadDynamicChannels(force = false): DynamicChannel[] {
       };
       const todayRome = (() => {
         try {
-          const fmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit' } as any);
+          const fmt = getDateTimeFormat('en-CA', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit' } as any);
           return fmt.format(new Date());
         } catch { return datePartRome(nowRome.toISOString()) || ''; }
       })();
@@ -496,7 +497,7 @@ export function purgeOldDynamicEvents(): { before: number; after: number; remove
       try {
         const d = new Date(iso);
         if (isNaN(d.getTime())) return null;
-        const fmt = new Intl.DateTimeFormat('en-CA', {
+        const fmt = getDateTimeFormat('en-CA', {
           timeZone: 'Europe/Rome',
           year: 'numeric', month: '2-digit', day: '2-digit'
         } as any);
@@ -505,7 +506,7 @@ export function purgeOldDynamicEvents(): { before: number; after: number; remove
     };
     const todayRomeStr = (() => {
       try {
-        const fmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit' } as any);
+        const fmt = getDateTimeFormat('en-CA', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit' } as any);
         return fmt.format(new Date());
       } catch { return datePartRome(nowRome.toISOString()) || ''; }
     })();
