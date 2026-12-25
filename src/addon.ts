@@ -57,6 +57,7 @@ import { getTrailerStreams, isTrailerProviderAvailable } from './providers/trail
 // EasyProxy DVR integration
 import { getDvrStreamsForChannel, getDvrConfig, buildDvrRecordEntry } from './utils/easyproxyDvr';
 import { adminGuard } from './utils/adminGuard';
+import { msUntilDaily } from './utils/dailySchedule';
 
 // ================= TYPES & INTERFACES =================
 // Legacy Kubernetes flag intentionally ignored: Live/Eventi are always enabled.
@@ -9340,10 +9341,7 @@ function computeDelayToNextRun(): number {
     const romeNow = nowRome();
     let nextDiff = Number.MAX_SAFE_INTEGER;
     for (const run of liveRuns) {
-        const target = new Date(romeNow.getTime());
-        target.setHours(run.hour, run.minute, 0, 0);
-        let diff = target.getTime() - romeNow.getTime();
-        if (diff < 0) diff += 24 * 60 * 60 * 1000; // giorno successivo
+        const diff = msUntilDaily(romeNow, run.hour, run.minute);
         if (diff < nextDiff) nextDiff = diff;
     }
     return nextDiff === Number.MAX_SAFE_INTEGER ? 60 * 60 * 1000 : nextDiff;
@@ -9458,11 +9456,7 @@ if (!DISABLE_LIVE_EVENTS) {
 // ================== AUTO PURGE SCHEDULER ============================
 function computeDelayToNextPurge(): number {
     const romeNow = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Rome' }));
-    const target = new Date(romeNow.getTime());
-    target.setHours(2, 5, 0, 0); // 02:05 Rome
-    let diff = target.getTime() - romeNow.getTime();
-    if (diff < 0) diff += 24 * 60 * 60 * 1000; // domani
-    return diff;
+    return msUntilDaily(romeNow, 2, 5); // 02:05 Rome
 }
 
 function scheduleNextAutoPurge() {
@@ -9510,11 +9504,7 @@ if (!DISABLE_LIVE_EVENTS) {
 // =============== DAILY 02:30 ROME RELOAD =============================
 function computeDelayToDailyReload(): number {
     const romeNow = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Rome' }));
-    const target = new Date(romeNow.getTime());
-    target.setHours(2, 30, 0, 0); // 02:30 Rome
-    let diff = target.getTime() - romeNow.getTime();
-    if (diff < 0) diff += 24 * 60 * 60 * 1000;
-    return diff;
+    return msUntilDaily(romeNow, 2, 30); // 02:30 Rome
 }
 function scheduleDailyReload() {
     const delay = computeDelayToDailyReload();
