@@ -2,7 +2,7 @@ name: Update Domains
 
 on:
   schedule:
-    - cron: '0 22,8,12,18 * * *' # Every day at 22:00 UTC
+    - cron: '0 22,8,12,18 * * *'
   workflow_dispatch: {}
 
 jobs:
@@ -19,14 +19,47 @@ jobs:
 
       - name: Run updater
         id: runupd
+        env:
+          PI_SSH_KEY: ${{ secrets.PI_SSH_KEY }}
+          PI_SSH_HOST: ${{ secrets.PI_SSH_HOST }}
+          PI_SSH_PORT: ${{ secrets.PI_SSH_PORT }}
+          PI_SSH_USER: ${{ secrets.PI_SSH_USER }}
         run: |
+          SSH_PID=""
+          cleanup() {
+            if [ -n "$SSH_PID" ]; then kill "$SSH_PID" 2>/dev/null || true; fi
+            rm -f /tmp/pi_key
+          }
+          trap cleanup EXIT
+
+          if [ -n "$PI_SSH_KEY" ] && [ -n "$PI_SSH_HOST" ] && [ -n "$PI_SSH_USER" ]; then
+            printf '%s\n' "$PI_SSH_KEY" > /tmp/pi_key
+            chmod 600 /tmp/pi_key
+            ssh -N -L 127.0.0.1:8888:127.0.0.1:8888 \
+              -p "${PI_SSH_PORT:-22}" \
+              -i /tmp/pi_key \
+              -o StrictHostKeyChecking=accept-new \
+              -o ExitOnForwardFailure=yes \
+              -o ServerAliveInterval=15 \
+              -o ConnectTimeout=10 \
+              "${PI_SSH_USER}@${PI_SSH_HOST}" &
+            SSH_PID=$!
+            sleep 2
+            if kill -0 "$SSH_PID" 2>/dev/null; then
+              export EURO_PROXY="http://127.0.0.1:8888"
+              echo "SSH tunnel toward Raspberry Pi proxy is up."
+            else
+              echo "Warning: SSH tunnel failed; running without residential proxy."
+              SSH_PID=""
+            fi
+          fi
+
           python3 scripts/update_domains.py || echo "script exited with rc $?"
 
       - name: Detect changes
         run: |
           files="config/domains.json config/domains.jsonbk"
           if [ -f attenzione.check ]; then files="$files attenzione.check"; fi
-          # Use -- to terminate pathspecs safely
           if git diff --quiet --exit-code -- $files; then
             echo "No changes to commit." >&2
             exit 0
