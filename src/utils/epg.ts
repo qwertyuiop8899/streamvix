@@ -4,6 +4,7 @@ import * as zlib from 'zlib';
 import { parseString } from 'xml2js'; // mantenuto per fallback
 import fetch from 'node-fetch';
 import * as sax from 'sax';
+import { getDateTimeFormat } from './dateFormat';
 // Minimal declarations to avoid TS node types requirement
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 declare const process: any;
@@ -126,7 +127,7 @@ export class EPGManager {
     // Calcola l'offset (in minuti) di un fuso orario specifico per un istante dato
     private tzOffsetMinutes(zone: string, at: Date): number {
         try {
-            const dtf = new Intl.DateTimeFormat('en-US', {
+            const dtf = getDateTimeFormat('en-US', {
                 timeZone: zone,
                 hour12: false,
                 year: 'numeric', month: '2-digit', day: '2-digit',
